@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import 'package:maps_app/blocs/blocs.dart';
 import 'package:maps_app/views/views.dart';
+import 'package:maps_app/widgets/btn_follow_user.dart';
+import 'package:maps_app/widgets/btn_toggle_user_route.dart';
 import 'package:maps_app/widgets/widgets.dart';
 
 class MapScreen extends StatefulWidget {
@@ -32,20 +35,37 @@ class _MapScreenState extends State<MapScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: BlocBuilder<LocationBloc, LocationState>(
-        builder: (context, state) {
-          if (state.lastKnownLocation == null) {
+        builder: (context, locationState) {
+          if (locationState.lastKnownLocation == null) {
             return const Center(child: Text('Locating user...'));
           }
-          return SingleChildScrollView(
-            child: Stack(
-                children: [MapView(initialLocation: state.lastKnownLocation!)]),
+          return BlocBuilder<MapBloc, MapState>(
+            builder: (context, mapState) {
+
+              Map<String, Polyline> polylines = Map.from(mapState.polylines);
+
+              if(!mapState.showMyRoute){
+                polylines.removeWhere((key, value) => key == 'myRoute');
+              }
+
+
+              return SingleChildScrollView(
+                      child: Stack(
+                          children: [MapView(initialLocation: locationState.lastKnownLocation!,
+                          polylines: polylines.values.toSet())]),
+                    );
+            },
           );
         },
       ),
       // floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
-      floatingActionButton: Column(
+      floatingActionButton: const Column(
         mainAxisAlignment: MainAxisAlignment.end,
-        children: [BtnCurrentLocation()],
+        children: [
+          BtnToggleUserRoute(),
+          BtnFollowUser(),
+          BtnCurrentLocation(),
+        ],
       ),
     );
   }
