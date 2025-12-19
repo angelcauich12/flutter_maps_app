@@ -7,9 +7,10 @@ void main() {
   runApp(
     MultiBlocProvider(
     providers: [
-    BlocProvider(create: (_) => GpsBloc())
-    ], 
-    child: const MapsApp()));
+    BlocProvider(create: (_) => GpsBloc()),
+    BlocProvider(create: (_) => LocationBloc()),
+    BlocProvider(create: (context) => MapBloc(locationBloc: BlocProvider.of<LocationBloc>(context))),
+  ], child: const MapsApp()));
 }
 
 class MapsApp extends StatelessWidget {
